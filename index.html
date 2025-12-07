@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Battery Saver Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f5faf7;
+      --card: #ffffff;
+      --primary: #28c67a;
+      --primary-soft: #d8f6e7;
+      --text-main: #163024;
+      --text-sub: #6c7a73;
+      --chip-wifi: #d8f6e7;
+      --chip-bt: #ffe4e4;
+      --chip-bright: #eee6ff;
+      --chip-sound: #ffe9d7;
+      --radius-lg: 24px;
+      --radius-pill: 999px;
+      --shadow-soft: 0 18px 40px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      background: radial-gradient(circle at top, #eefaf3 0, var(--bg) 45%, #f7fbf8 100%);
+      border-radius: 32px;
+      padding: 24px 20px 28px;
+      box-shadow: var(--shadow-soft);
+      position: relative;
+      overflow-y: auto;
+      max-height: 92vh;
+    }
+
+    .header {
+      margin-bottom: 22px;
+    }
+
+    .title {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .subtitle {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .battery-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 10px;
+      margin-bottom: 18px;
+    }
+
+    .battery-shell {
+      width: 170px;
+      height: 220px;
+      border-radius: 80px;
+      border: 3px solid rgba(0, 0, 0, 0.03);
+      background: linear-gradient(180deg, #f8fffb 0%, #ebf8f1 30%, #e3f6ed 100%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(71, 176, 117, 0.25);
+      overflow: hidden;
+    }
+
+    .battery-fill {
+      width: 96%;
+      height: 50%;
+      border-radius: 70px;
+      background: linear-gradient(180deg, #46e088 0%, #1fab68 100%);
+      transition: height 0.45s ease, background 0.3s ease;
+      position: relative;
+    }
+
+    .battery-fill::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 8px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+      filter: blur(8px);
+    }
+
+    .battery-percentage {
+      margin-top: 18px;
+      font-size: 40px;
+      font-weight: 600;
+      letter-spacing: 2px;
+    }
+
+    .battery-label {
+      margin-top: 2px;
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    .cards-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 14px 14px 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.05);
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-sub);
+    }
+
+    .card-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .card-main {
+      margin-top: 10px;
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .card-sub {
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .section-title {
+      margin-top: 24px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: #1e3a2e;
+    }
+
+    .chips-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .chip {
+      border-radius: 20px;
+      padding: 10px 6px 10px;
+      font-size: 11px;
+      text-align: center;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.04);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: center;
+      justify-content: center;
+      border: none;
+    }
+
+    .chip span {
+      display: block;
+    }
+
+    .chip-label {
+      color: var(--text-sub);
+      font-size: 11px;
+    }
+
+    .chip-icon {
+      font-size: 16px;
+    }
+
+    .chip:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.06);
+    }
+
+    .chip.wifi { background: var(--chip-wifi); }
+    .chip.bt { background: var(--chip-bt); }
+    .chip.brightness { background: var(--chip-bright); }
+    .chip.sound { background: var(--chip-sound); }
+
+    /* Power modes list */
+
+    .mode-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+
+    .mode-card {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 14px 14px 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mode-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mode-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .mode-icon.ultra {
+      background: #ffe4e4;
+      color: #d36a5a;
+    }
+
+    .mode-icon.adaptive {
+      background: #eee6ff;
+      color: #7a60d1;
+    }
+
+    .mode-icon.auto {
+      background: #ffe9d7;
+      color: #f0a02b;
+    }
+
+    .mode-title {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .mode-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    /* Pill-style toggle buttons */
+
+    .toggle-pill {
+      min-width: 72px;
+      padding: 6px 16px;
+      border-radius: var(--radius-pill);
+      border: none;
+      outline: none;
+      font-size: 12px;
+      font-weight: 500;
+      background: #e4eaee;
+      color: #4b5563;
+      cursor: pointer;
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.7),
+                  0 2px 6px rgba(0, 0, 0, 0.08);
+      transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease, color 0.2s ease;
+      text-align: center;
+    }
+
+    .toggle-pill.on {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 154, 98, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .toggle-pill:active {
+      transform: translateY(0);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+    }
+
+    .status-text {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-sub);
+      text-align: center;
+    }
+
+    /* Optimize bar */
+
+    .optimize-bar {
+      margin-top: 20px;
+      border-radius: 26px;
+    }
+
+    .optimize-btn {
+      width: 100%;
+      border: none;
+      padding: 16px 10px;
+      border-radius: 26px;
+      background: linear-gradient(90deg, #42d395 0%, #24b574 100%);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .optimize-btn.disabled {
+      opacity: 0.45;
+      cursor: default;
+      pointer-events: none;
+      background: linear-gradient(90deg, #c7d5cf 0%, #b4c4be 100%);
+    }
+
+    .opt-icon {
+      font-size: 18px;
+    }
+
+    @media (max-width: 480px) {
+      .app {
+        padding-inline: 18px;
+      }
+      .battery-shell {
+        width: 150px;
+        height: 200px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="title">Battery Saver</div>
+      <div class="subtitle">Eco-friendly power management</div>
+    </div>
+
+    <!-- BATTERY WIDGET -->
+    <div class="battery-container">
+      <div class="battery-shell">
+        <div id="batteryFill" class="battery-fill"></div>
+      </div>
+      <div id="batteryPercentText" class="battery-percentage">--%</div>
+      <div class="battery-label">Battery Level</div>
+    </div>
+
+    <!-- INFO CARDS -->
+    <div class="cards-row">
+      <div class="card">
+        <div class="card-title">
+          <span class="card-icon">⏱</span>
+          <span>Time Left</span>
+        </div>
+        <div id="timeLeftText" class="card-main">--</div>
+        <div class="card-sub">Based on current usage</div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span class="card-icon">⚡</span>
+          <span>Power Saved</span>
+        </div>
+        <div id="powerSavedText" class="card-main">--</div>
+        <div class="card-sub">Today</div>
+      </div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="section-title">QUICK ACTIONS</div>
+    <div class="chips-row">
+      <button class="chip wifi">
+        <span class="chip-icon">📶</span>
+        <span class="chip-label">Wi-Fi</span>
+      </button>
+      <button class="chip bt">
+        <span class="chip-icon">🔁</span>
+        <span class="chip-label">Bluetooth</span>
+      </button>
+      <button class="chip brightness">
+        <span class="chip-icon">🔆</span>
+        <span class="chip-label">Brightness</span>
+      </button>
+      <button class="chip sound">
+        <span class="chip-icon">🔊</span>
+        <span class="chip-label">Sound</span>
+      </button>
+    </div>
+
+    <!-- POWER MODES LIST -->
+    <div class="section-title">POWER MODES</div>
+    <div class="mode-list">
+      <div class="mode-card">
+        <div class="mode-left">
+          <div class="mode-icon">🌙</div>
+          <div>
+            <div class="mode-title">Power Saver</div>
+            <div class="mode-sub">Reduce background activity</div>
+          </div>
+        </div>
+        <button id="powerToggle" class="toggle-pill" type="button">Off</button>
+      </div>
+
+      <div class="mode-card">
+        <div class="mode-left">
+          <div class="mode-icon ultra">🛡</div>
+          <div>
+            <div class="mode-title">Ultra Saver</div>
+            <div class="mode-sub">Maximum battery life</div>
+          </div>
+        </div>
+        <button id="ultraToggle" class="toggle-pill" type="button">Off</button>
+      </div>
+
+      <div class="mode-card">
+        <div class="mode-left">
+          <div class="mode-icon adaptive">✨</div>
+          <div>
+            <div class="mode-title">Adaptive Battery</div>
+            <div class="mode-sub">AI-powered optimization</div>
+          </div>
+        </div>
+        <button id="adaptiveToggle" class="toggle-pill" type="button">Off</button>
+      </div>
+
+      <div class="mode-card">
+        <div class="mode-left">
+          <div class="mode-icon auto">🌞</div>
+          <div>
+            <div class="mode-title">Auto Brightness</div>
+            <div class="mode-sub">Adjust based on ambient light</div>
+          </div>
+        </div>
+        <!-- auto brightness default ON -->
+        <button id="autoToggle" class="toggle-pill on" type="button">On</button>
+      </div>
+    </div>
+
+    <div id="statusText" class="status-text"></div>
+
+    <!-- OPTIMIZE NOW (always visible, only active when Ultra + Adaptive ON) -->
+    <div class="optimize-bar">
+      <button id="optimizeBtn" class="optimize-btn disabled" type="button">
+        <span class="opt-icon">⟳</span>
+        Optimize Now
+      </button>
+    </div>
+  </div>
+
+ <script>
+  const batteryFill = document.getElementById("batteryFill");
+  const batteryPercentText = document.getElementById("batteryPercentText");
+  const timeLeftText = document.getElementById("timeLeftText");
+  const powerSavedText = document.getElementById("powerSavedText");
+  const statusText = document.getElementById("statusText");
+
+  const powerToggle = document.getElementById("powerToggle");
+  const ultraToggle = document.getElementById("ultraToggle");
+  const adaptiveToggle = document.getElementById("adaptiveToggle");
+  const autoToggle = document.getElementById("autoToggle");
+  const optimizeBtn = document.getElementById("optimizeBtn");
+
+  let baseTimeHours = null;     // original time
+  let optimizedTime = null;     // boosted time
+  let isOptimized = false;      // only allow +15% once
+
+  function updateTimeLabel() {
+    if (optimizedTime !== null) {
+      timeLeftText.textContent = optimizedTime.toFixed(1) + "h";
+    } else if (baseTimeHours !== null) {
+      timeLeftText.textContent = baseTimeHours.toFixed(1) + "h";
+    } else {
+      timeLeftText.textContent = "--";
+    }
+  }
+
+  function setBatteryUI(level, charging, dischargingTime) {
+    const percentage = Math.round(level * 100);
+    batteryPercentText.textContent = percentage + "%";
+
+    const height = 8 + (percentage / 100) * 88;
+    batteryFill.style.height = height + "%";
+
+    if (percentage <= 20) {
+      batteryFill.style.background =
+        "linear-gradient(180deg,#ff6b6b 0%,#d64545 100%)";
+    } else if (percentage <= 50) {
+      batteryFill.style.background =
+        "linear-gradient(180deg,#ffd66b 0%,#f3a93b 100%)";
+    } else {
+      batteryFill.style.background =
+        "linear-gradient(180deg,#46e088 0%,#1fab68 100%)";
+    }
+
+    // Reset optimization on every battery update
+    isOptimized = false;
+    optimizedTime = null;
+
+    if (dischargingTime && dischargingTime !== Infinity) {
+      baseTimeHours = dischargingTime / 3600;
+    } else {
+      baseTimeHours = level * 10;
+    }
+
+    updateTimeLabel();
+
+    powerSavedText.textContent = Math.max(0, 100 - percentage) + "%";
+
+    statusText.textContent = charging
+      ? "Device is plugged in and charging."
+      : "Device is running on battery.";
+  }
+
+  function initBattery() {
+    if (!("getBattery" in navigator)) {
+      statusText.textContent = "Battery info not available in this browser.";
+      setBatteryUI(0.6, false, null);
+      return;
+    }
+
+    navigator.getBattery().then(battery => {
+      setBatteryUI(battery.level, battery.charging, battery.dischargingTime);
+
+      battery.addEventListener("levelchange", () =>
+        setBatteryUI(battery.level, battery.charging, battery.dischargingTime)
+      );
+      battery.addEventListener("chargingchange", () =>
+        setBatteryUI(battery.level, battery.charging, battery.dischargingTime)
+      );
+      battery.addEventListener("dischargingtimechange", () =>
+        setBatteryUI(battery.level, battery.charging, battery.dischargingTime)
+      );
+    }).catch(() => {
+      statusText.textContent = "Battery info blocked by the device.";
+      setBatteryUI(0.5, false, null);
+    });
+  }
+
+function updateOptimizeState() {
+  const ultraOn = ultraToggle.classList.contains("on");
+  const adaptiveOn = adaptiveToggle.classList.contains("on");
+
+  // If already optimized, keep it disabled (grey) no matter what
+  if (isOptimized) {
+    optimizeBtn.classList.add("disabled");
+    return;
+  }
+
+  // Otherwise enable only if both modes ON
+  if (ultraOn && adaptiveOn) {
+    optimizeBtn.classList.remove("disabled");
+  } else {
+    optimizeBtn.classList.add("disabled");
+  }
+}
+
+// Apply optimization ONLY ONE TIME
+optimizeBtn.addEventListener("click", () => {
+  if (optimizeBtn.classList.contains("disabled")) return;
+  if (!baseTimeHours) return;
+  if (isOptimized) return;  // prevent second time
+
+  optimizedTime = baseTimeHours * 1.15; // +15% ONCE
+  isOptimized = true;
+
+  // Update display
+  updateTimeLabel();
+
+  // Immediately disable + grey out button
+  optimizeBtn.classList.add("disabled");
+});
+
+  function setupToggle(btn) {
+    btn.addEventListener("click", () => {
+      btn.classList.toggle("on");
+      btn.textContent = btn.classList.contains("on") ? "On" : "Off";
+      updateOptimizeState();
+    });
+  }
+
+  // Apply optimization ONLY ONE TIME
+  optimizeBtn.addEventListener("click", () => {
+    if (optimizeBtn.classList.contains("disabled")) return;
+    if (!baseTimeHours) return;
+    if (isOptimized) return; // 🚀 prevents multiple boosts
+
+    optimizedTime = baseTimeHours * 1.15; // +15% ONCE
+    isOptimized = true;
+
+    updateTimeLabel();
+  });
+
+  initBattery();
+
+  [powerToggle, ultraToggle, adaptiveToggle, autoToggle].forEach(setupToggle);
+
+  powerToggle.textContent = "Off";
+  ultraToggle.textContent = "Off";
+  adaptiveToggle.textContent = "Off";
+  autoToggle.textContent = "On";
+
+  updateOptimizeState();
+</script>
+
+</body>
+</html>
