@@ -21,6 +21,7 @@ Interactive components
 Real device integration
 
 🔋 Features
+
 ✔ Real-Time Battery Monitoring
 
 Reads exact battery level from device
@@ -114,3 +115,4 @@ Badges (HTML5, CSS3, JS logos)
 Live working examples
 
 Installation instructions
+
